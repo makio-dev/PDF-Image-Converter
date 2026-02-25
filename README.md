@@ -11,7 +11,9 @@ PDFファイルをページ単位で画像（PNG/JPEG）に変換するGUIツー
 - **解像度（DPI）設定**: 72〜600 DPI（LLM用途には300 DPI推奨）
 - **出力形式選択**: PNG / JPEG
 - **プログレス表示**: 変換の進捗をリアルタイムで確認
+- **キャンセル機能**: 変換処理を途中で中断可能
 - **ログ出力**: 変換状況をログに表示
+- **exe化対応**: PyInstallerによる単一実行ファイル生成
 
 ## 動作要件
 
@@ -74,6 +76,24 @@ output_images/
 │   ├── sample_page_0003.png
 │   └── ...
 ```
+
+## 実行ファイル（exe）の作成
+
+Python環境がない端末向けに、単一実行ファイルを生成できます。
+
+```bash
+pip install pyinstaller
+python build.py
+```
+
+生成物は `dist/` フォルダに出力されます。
+
+| OS | 生成物 |
+|----|--------|
+| Windows | `dist/PDFImageConverter.exe` |
+| macOS | `dist/PDFImageConverter.app` |
+
+> **注意**: ビルドは実行するOSと同じプラットフォーム向けのバイナリが生成されます。Windows用exeを作成するにはWindows上でビルドしてください。
 
 ## 使用ライブラリ
 
