@@ -21,8 +21,13 @@ def build():
         f"--name={APP_NAME}",
         "--noconfirm",
         "--clean",
-        # PyMuPDFの動的ライブラリを含める
+        # PyMuPDF (import fitz) の動的ライブラリを含める
         "--collect-all=pymupdf",
+        "--collect-all=fitz",
+        "--hidden-import=fitz",
+        "--hidden-import=pymupdf",
+        # Pillow (PIL) を含める
+        "--collect-all=PIL",
         "--hidden-import=PIL",
         "--hidden-import=PIL.Image",
         # tkinterのTCL/TKライブラリを含める
