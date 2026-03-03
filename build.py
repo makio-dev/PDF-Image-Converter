@@ -6,6 +6,7 @@ PyInstallerで単一実行ファイルを生成する
     python build.py
 """
 
+import os
 import PyInstaller.__main__
 import sys
 
@@ -24,13 +25,21 @@ def build():
         "--collect-all=pymupdf",
         "--hidden-import=PIL",
         "--hidden-import=PIL.Image",
+        # tkinterのTCL/TKライブラリを含める
+        "--hidden-import=_tkinter",
+        "--collect-all=tkinter",
     ]
 
-    # macOSの場合はアイコンなしで続行
+    # Windows: TCL/TKデータディレクトリを明示的にバンドル
     if sys.platform == "win32":
-        # Windows用アイコンがあれば指定
-        # args.append("--icon=icon.ico")
-        pass
+        import tkinter
+        tk_dir = os.path.dirname(tkinter.__file__)
+        tcl_root = os.path.join(sys.base_prefix, "tcl")
+        if os.path.isdir(tcl_root):
+            for name in os.listdir(tcl_root):
+                full_path = os.path.join(tcl_root, name)
+                if os.path.isdir(full_path):
+                    args.append(f"--add-data={full_path};{name}")
 
     print(f"ビルド開始: {APP_NAME}")
     PyInstaller.__main__.run(args)

@@ -3,6 +3,7 @@ PDF Image Converter
 PDFファイルをページ単位で画像に変換するGUIツール
 """
 
+import logging
 import os
 import subprocess
 import sys
@@ -11,6 +12,14 @@ import tkinter as tk
 from datetime import datetime
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
+
+
+def _get_app_dir() -> str:
+    """アプリケーションの実行ディレクトリを取得する（exe対応）"""
+    if getattr(sys, 'frozen', False):
+        # PyInstallerでビルドされたexeの場合、exeの配置ディレクトリを返す
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
 
 try:
     import fitz  # PyMuPDF
@@ -305,7 +314,7 @@ class App(tk.Tk):
 
                 # デフォルトの出力先をツールフォルダ配下に設定
                 if not self.output_dir.get():
-                    app_dir = os.path.dirname(os.path.abspath(__file__))
+                    app_dir = _get_app_dir()
                     default_out = os.path.join(app_dir, "output_images")
                     self.output_dir.set(default_out)
             except Exception as e:
@@ -487,4 +496,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if getattr(sys, 'frozen', False):
+        # exe実行時はエラーをログファイルに記録する（コンソールが無いため）
+        log_path = os.path.join(_get_app_dir(), "error.log")
+        logging.basicConfig(filename=log_path, level=logging.ERROR,
+                            format="%(asctime)s %(levelname)s %(message)s")
+        try:
+            main()
+        except Exception:
+            logging.exception("起動時エラー")
+            raise
+    else:
+        main()
