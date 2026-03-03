@@ -28,6 +28,8 @@ def build():
         # tkinterのTCL/TKライブラリを含める
         "--hidden-import=_tkinter",
         "--collect-all=tkinter",
+        # TCL/TKパスを設定するランタイムフック
+        "--runtime-hook=runtime_hook_tkinter.py",
     ]
 
     # Windows: TCL/TKデータディレクトリを明示的にバンドル

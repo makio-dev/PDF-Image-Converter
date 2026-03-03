@@ -7,32 +7,54 @@ import logging
 import os
 import subprocess
 import sys
+import traceback
 import threading
-import tkinter as tk
 from datetime import datetime
-from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 
 
 def _get_app_dir() -> str:
     """アプリケーションの実行ディレクトリを取得する（exe対応）"""
     if getattr(sys, 'frozen', False):
-        # PyInstallerでビルドされたexeの場合、exeの配置ディレクトリを返す
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.abspath(__file__))
+
+
+# exe実行時: tkinter importより前にエラーログを設定する
+# --windowed モードではコンソールがないため、ここで設定しないとエラーが見えない
+if getattr(sys, 'frozen', False):
+    _log_path = os.path.join(_get_app_dir(), "error.log")
+    logging.basicConfig(filename=_log_path, level=logging.DEBUG,
+                        format="%(asctime)s %(levelname)s %(message)s")
+    logging.info("アプリケーション起動開始")
+
+try:
+    import tkinter as tk
+    from tkinter import ttk, filedialog, messagebox
+except Exception as e:
+    logging.exception("tkinter のインポートに失敗しました")
+    raise
 
 try:
     import fitz  # PyMuPDF
 except ImportError:
-    print("PyMuPDFがインストールされていません。以下のコマンドでインストールしてください:")
-    print("  pip install PyMuPDF")
+    msg = "PyMuPDFがインストールされていません"
+    if getattr(sys, 'frozen', False):
+        logging.error(msg)
+    else:
+        print(msg + "。以下のコマンドでインストールしてください:")
+        print("  pip install PyMuPDF")
     sys.exit(1)
 
 try:
     from PIL import Image
 except ImportError:
-    print("Pillowがインストールされていません。以下のコマンドでインストールしてください:")
-    print("  pip install Pillow")
+    msg = "Pillowがインストールされていません"
+    if getattr(sys, 'frozen', False):
+        logging.error(msg)
+    else:
+        print(msg + "。以下のコマンドでインストールしてください:")
+        print("  pip install Pillow")
     sys.exit(1)
 
 
@@ -496,15 +518,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if getattr(sys, 'frozen', False):
-        # exe実行時はエラーをログファイルに記録する（コンソールが無いため）
-        log_path = os.path.join(_get_app_dir(), "error.log")
-        logging.basicConfig(filename=log_path, level=logging.ERROR,
-                            format="%(asctime)s %(levelname)s %(message)s")
-        try:
-            main()
-        except Exception:
-            logging.exception("起動時エラー")
-            raise
-    else:
+    try:
         main()
+    except Exception:
+        if getattr(sys, 'frozen', False):
+            logging.exception("起動時エラー")
+        raise
